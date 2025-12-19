@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>栄冠バレー - 監督専用・不滅のパーフェクトエンジン</title>
+<style>
+  /* === [憲法：ビジュアル・コア] === */
+  :root {
+    --bg-color: #050505;
+    --card-bg: #ffffff;
+    --primary-gradient: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+    --cherry-blossom: linear-gradient(135deg, #ffafbd, #ffc3a0);
+    --active-color: #f39c12;
+    --win-color: #ffd700;
+  }
+
+  body { font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", sans-serif; background: var(--bg-color); color: #f0f0f0; padding: 20px; padding-top: env(safe-area-inset-top); margin: 0; line-height: 1.5; overflow-x: hidden; }
+  .container { max-width: 1300px; margin: 0 auto; position: relative; }
+  .view-mode { display: none; }
+  .active { display: block; }
+
+  /* 憲法：ランク虹色演出 */
+  .rank-box { width: 32px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-weight: 900; font-size: 0.85rem; margin-right: 8px; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.6); }
+  .r-SS { background: linear-gradient(45deg, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000); background-size: 400% 400%; animation: rainbow 3s ease infinite; border: 1px solid rgba(255,255,255,0.5); }
+  .r-S { background: #ffd700; color: #000; } .r-A { background: #ff69b4; } .r-B { background: #e74c3c; } 
+  .r-C { background: #f39c12; } .r-D { background: #f1c40f; color: #000; } .r-E { background: #2ecc71; } .r-F { background: #3498db; } .r-G { background: #95a5a6; }
+  @keyframes rainbow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+
+  /* UIレイアウト */
+  .header-ui { background: var(--primary-gradient); background-size: 300% 300%; animation: grad 15s infinite alternate; padding: 30px; border-radius: 30px; text-align: center; position: sticky; top: 0; z-index: 1000; border: 2px solid #777; box-shadow: 0 15px 40px rgba(0,0,0,0.9); margin-bottom: 30px; }
+  @keyframes grad { 0%{background-position:0% 50%} 100%{background-position:100% 50%} }
+  
+  /* 入学式専用：入部届スタイル */
+  .entrance-header { background: var(--cherry-blossom); color: #2c3e50; padding: 40px; border-radius: 30px; margin-bottom: 30px; border: 8px solid #fff; box-shadow: 0 15px 50px rgba(255,175,189,0.4); text-align: center; }
+  .newbie-form { background: #fff; color: #333; border: 2px solid #ccc; padding: 25px; border-radius: 5px; position: relative; box-shadow: 10px 10px 0px rgba(0,0,0,0.1); transform: rotate(-0.5deg); transition: 0.3s; }
+  .form-title { border-bottom: 3px double #333; margin-bottom: 15px; font-weight: bold; font-size: 1.4rem; text-align: center; color: #2c3e50; }
+
+  /* 選手カード (憲法：詳細表示) */
+  .player-card { background: var(--card-bg); color: #222; border-radius: 18px; padding: 20px; border-left: 12px solid #2c3e50; margin-bottom: 25px; position: relative; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+  .grade-badge { position: absolute; top: 15px; right: 15px; background: #2c3e50; color: #fff; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; font-weight: bold; }
+  .personality-tag { font-size: 0.75rem; color: #666; font-weight: bold; background: #eee; padding: 2px 8px; border-radius: 10px; margin-left: 5px; }
+  .skill-badge { display: inline-block; background: linear-gradient(to right, #6a11cb, #2575fc); color: white; padding: 3px 10px; border-radius: 6px; font-size: 0.7rem; margin-right: 6px; margin-top: 8px; font-weight: bold; border: 1px solid rgba(255,255,255,0.4); text-transform: uppercase; }
+
+  .stat-row { display: flex; align-items: center; margin-bottom: 5px; font-size: 0.85rem; }
+  .stat-label { width: 75px; font-weight: bold; color: #444; }
+  .stat-bar-bg { flex-grow: 1; background: #e0e0e0; height: 10px; border-radius: 5px; overflow: hidden; border: 1px solid #ccc; position: relative; }
+  .stat-bar-fill { height: 100%; border-radius: 5px; transition: width 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  
+  .apt-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #f0f2f5; padding: 12px; border-radius: 12px; border: 1px solid #dee2e6; margin: 15px 0; }
+  .apt-item { text-align: center; font-size: 0.75rem; font-weight: bold; }
+  .apt-bar-bg { background: #d1d8e0; height: 6px; border-radius: 3px; margin-top: 4px; }
+  .apt-bar-fill { background: #20bf6b; height: 100%; border-radius: 3px; }
+
+  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 15px; }
+  .menu-btn-mini { padding: 8px; font-size: 0.75rem; border-radius: 6px; border: 1px solid #adb5bd; background: #fff; cursor: pointer; font-weight: bold; }
+  .menu-btn-mini.active-menu { background: var(--active-color) !important; color: #fff !important; border-color: #e67e22 !important; }
+
+  /* 試合オーバーレイ (憲法：選手閲覧自由化) */
+  #match-overlay { display: none; background: #0a0a0a; padding: 30px; border-radius: 25px; border: 3px solid #e74c3c; box-shadow: 0 0 100px rgba(0,0,0,1); margin-bottom: 40px; position: sticky; top: 10px; z-index: 2000; }
+  .match-header { display:flex; justify-content:space-around; align-items:center; color:white; font-weight:bold; margin-bottom:20px; background:linear-gradient(90deg, #1e3c72, #2a5298); padding:20px; border-radius:15px; }
+  .court-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; background: #1e3799; padding: 25px; border-radius: 15px; border: 5px solid #fff; position: relative; }
+  .court-pos { background: #fff; color: #000; padding: 12px; border-radius: 10px; text-align: center; font-size: 0.95rem; min-height: 75px; display: flex; flex-direction: column; justify-content: center; font-weight: bold; position: relative; }
+  .court-pos.back { background: #f1c40f; }
+  .match-log { background: #000; color: #00ff00; padding: 25px; height: 300px; overflow-y: auto; font-family: 'Consolas', monospace; border: 2px solid #444; margin-top: 20px; font-size: 0.95rem; border-radius: 12px; border-left: 5px solid #00ff00; }
+  .log-line { margin-bottom: 8px; border-bottom: 1px solid #111; }
+  .instr-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+  .instr-btn { padding: 20px 10px; background: #2c3e50; color: #fff; border: 2px solid #555; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 0.9rem; }
+  
+  #practice-controls.locked { pointer-events: none; filter: blur(1px) grayscale(0.7); opacity: 0.4; }
+
+  .order-modal { background: rgba(0,0,0,0.98); padding: 40px; border-radius: 30px; border: 4px solid #3498db; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 5000; display: none; width: 95%; max-width: 800px; box-shadow: 0 0 100px rgba(52, 152, 219, 0.6); }
+  .order-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+  .order-slot { background: #111; padding: 10px; border-radius: 12px; color: #fff; text-align: center; border: 1px solid #333; }
+  .order-slot select { width: 100%; margin-top: 5px; color: #000; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="container" id="game-root">
+  <div id="scout-view" class="view-mode">
+    <div class="entrance-header">
+      <h1 id="entrance-title">🌸 令和1年度 入学式</h1>
+      <div id="scout-school-rank" style="font-weight:bold; margin:10px 0; font-size:1.3rem; color:#2c3e50;"></div>
+      <p>我が校の門を叩いた期待の新星たち。監督、彼らの入部届を確認し、物語を開始してください。</p>
+      <button onclick="confirmTeamEnrollment()" style="background:#2c3e50; color:white; padding:22px 110px; border-radius:60px; font-weight:bold; cursor:pointer; font-size:1.6rem; border:5px solid #fff; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">入部届を全て受領する</button>
+    </div>
+    <div id="scout-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(400px, 1fr)); gap:30px;"></div>
+  </div>
+
+  <div id="practice-view" class="view-mode">
+    
+    <div id="match-overlay">
+        <div class="match-header">
+            <div style="text-align:center;"><small style="color:#3498db;">我らが我が校</small><br><span id="stat-my-avg" style="font-size:1.8rem; color:#fff;">0</span></div>
+            <div style="text-align:center;">
+                <div id="match-header-title" style="color:var(--win-color); font-size:1.4rem; letter-spacing:3px;">公式戦</div>
+                <div id="match-round-text" style="font-size:0.8rem; color:#aaa;">決勝まであと3戦</div>
+            </div>
+            <div style="text-align:center;"><small style="color:#ff4757;">対戦相手</small><br><span id="stat-opp-avg" style="font-size:1.8rem; color:#fff;">0</span></div>
+        </div>
+        
+        <div id="match-court-ui"></div>
+
+        <div style="text-align:center; padding:25px 0; background:rgba(255,255,255,0.03); border-radius:20px; margin:20px 0; border:1px solid #333;">
+          <div style="font-size:1rem; color:#888; letter-spacing:5px;">CURRENT SCORE</div>
+          <span id="score-my" style="font-size:5rem; font-weight:900; color:#fff; text-shadow: 0 0 20px #3498db;">00</span>
+          <span style="font-size:3rem; color:#333; margin:0 30px; vertical-align:middle;">-</span>
+          <span id="score-opp" style="font-size:5rem; font-weight:900; color:#fff; text-shadow: 0 0 20px #e74c3c;">00</span>
+          <div id="serve-indicator" style="margin-top:15px; font-weight:bold; color:var(--win-color); font-size:1.1rem; letter-spacing:8px;"></div>
+        </div>
+
+        <div id="match-realtime-log" class="match-log"></div>
+        <div id="instruction-panel"></div>
+        <button onclick="finalizeMatchAndExit()" id="btn-match-close" style="display:none; width:100%; padding:25px; margin-top:20px; background:#27ae60; color:white; border:none; border-radius:15px; font-size:1.5rem; font-weight:bold; cursor:pointer; box-shadow: 0 8px 0 #1e8449;">練習に戻る（日程が3日進みます）</button>
+    </div>
+
+    <div id="practice-controls">
+      <div class="header-ui">
+        <div id="event-banner" style="background:#c0392b; color:white; padding:12px; border-radius:12px; margin-bottom:15px; font-weight:bold; display:none; border:2px solid #fff;"></div>
+        <div id="tourney-top-display" style="color:var(--win-color); font-weight:bold; margin-bottom:10px; font-size:1.4rem;"></div>
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.4); padding:20px; border-radius:20px; border:1px solid #444;">
+          <div id="display-date" style="font-weight:bold; font-size:1.6rem; color:var(--active-color); letter-spacing:3px;">4月 1日</div>
+          <div style="display:flex; gap:15px;">
+            <button onclick="toggleOrderMenu()" style="background:#3498db; color:white; padding:12px 25px; border-radius:30px; font-weight:bold; border:none; cursor:pointer; font-size:1rem; box-shadow: 0 4px 0 #2980b9;">オーダー編成</button>
+            <button id="btn-match-gate" onclick="gateCheckMatch()" style="background:#e74c3c; color:white; padding:12px 45px; border-radius:30px; font-weight:bold; border:none; cursor:pointer; box-shadow: 0 4px 0 #922b21; font-size:1.1rem;">試合開始</button>
+          </div>
+        </div>
+        
+        <button id="btn-exec-practice" onclick="handleExecutePractice()" style="background:#27ae60; color:white; width:100%; padding:20px; border-radius:15px; font-size:1.6rem; font-weight:bold; margin-top:25px; cursor:pointer; box-shadow: 0 8px 0 #1e8449;">3日間 指導を進める</button>
+        <div style="margin-top:20px; display:flex; justify-content:center; gap:30px;">
+          <button onclick="saveGameData()" style="background:#2ecc71; color:#fff; font-size:0.9rem; padding:10px 30px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">セーブ</button>
+          <button onclick="deleteSave()" style="background:#95a5a6; color:#fff; font-size:0.9rem; padding:10px 30px; border-radius:8px; border:none; cursor:pointer; font-weight:bold;">最初からやり直す</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="main-team-list" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(400px, 1fr)); gap:25px;"></div>
+
+    <div id="order-menu" class="order-modal">
+      <h2 style="text-align:center; color:#3498db; margin:0 0 25px 0; letter-spacing:4px; font-weight:900;">ROSTER MANAGEMENT</h2>
+      <div class="order-grid" id="order-selectors-area"></div>
+      <div style="text-align:center; margin-top:30px; background:#111; padding:25px; border-radius:20px; border:2px solid #444;">
+        <b style="color:var(--win-color); font-size:1.2rem; display:block; margin-bottom:15px;">★ リベロ指定 (Lのみ)</b>
+        <select id="slot-libero-select" onchange="syncTeamOrder()" style="width:85%; padding:12px; font-size:1.1rem; background:#fff; border-radius:8px; font-weight:bold;"></select>
+      </div>
+      <button onclick="toggleOrderMenu()" style="width:100%; margin-top:30px; padding:20px; background:linear-gradient(to right, #27ae60, #2ecc71); color:white; border:none; border-radius:15px; font-size:1.4rem; font-weight:bold; cursor:pointer; box-shadow: 0 6px 0 #1e8449;">編成を確定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   憲法準拠：全データ・システム・ロジック
+   ========================================================================== */
+
+const STATS_SCHEMA = [
+    {id:'power', name:'パワー', color:'#e74c3c'}, {id:'jump', name:'バネ', color:'#9b59b6'},
+    {id:'speed', name:'瞬発力', color:'#3498db'}, {id:'serve', name:'サーブ', color:'#f1c40f'},
+    {id:'receive', name:'レシーブ', color:'#2ecc71'}, {id:'toss', name:'トス精度', color:'#e67e22'}
+];
+
+const PRACTICE_DB = [
+    {id:'spike', name:'スパイク', stats:['power','jump']},
+    {id:'def', name:'レシーブ', stats:['receive','speed']},
+    {id:'serve', name:'サーブ', stats:['serve','power']},
+    {id:'toss', name:'トス', stats:['toss','speed']},
+    {id:'block', name:'ブロック', stats:['jump','power']},
+    {id:'tact', name:'実戦戦術', stats:['toss','receive']},
+    {id:'muscle', name:'筋力強化', stats:['power']},
+    {id:'condi', name:'調整', stats:['power','jump','speed','serve','receive','toss']},
+    {id:'pos', name:'適正習熟', stats:[]}
+];
+
+const PERSONALITY_MAP = [
+    {name:"才能の塊", m:1.52}, {name:"熱血", m:1.18}, {name:"冷静", m:1.18},
+    {name:"おちゃらけ", m:1.12}, {name:"普通", m:1.06}, {name:"陰気", m:0.92}
+];
+
+const SKILLS_MASTER = [
+    {id:'p-server', name:'豪腕サーバー', desc:'サーブ期待値+20%'},
+    {id:'clutch', name:'土壇場の底力', desc:'20点以降全能力1.35倍'},
+    {id:'iron-wall', name:'鉄壁', desc:'ブロック阻止率+25%'},
+    {id:'guardian', name:'守護神', desc:'レシーブ補正1.5倍'},
+    {id:'precision', name:'精密機械', desc:'トス誤差を完全に除去'}
+];
+
+let team = [];
+let starters = [null,null,null,null,null,null]; 
+let matchLibero = null;
+let currentDate = { month: 4, day: 1, year: 1 };
+let matchState = {
+    myScore: 0, opponentScore: 0, court: [], benchMB: null, 
+    oppLevel: 230, backAttackCooldown: 5, tourneyRound: 0, hasServe: true, 
+    totalWins: 0, matchDoneThisMonth: false, isPlaying: false
+};
+
+/* ==========================================================================
+   憲法：コア・ロジック (正規分布・計算)
+   ========================================================================== */
+
+function boxMuller() {
+    let u=0, v=0;
+    while(u === 0) u = Math.random();
+    while(v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function generatePlayer(num, grade=1, isNewbie=false) {
+    const avgTeam = calculateGlobalAvg(team.length > 0 ? team : []);
+    const winBonus = Math.min(15, matchState.totalWins * 0.5);
+    const prestige = Math.min(20, (avgTeam / 7) + winBonus);
+
+    let h = Math.floor(177 + (prestige * 0.4) + boxMuller() * 10);
+    h = Math.max(160, Math.min(212, h));
+
+    const r = Math.random();
+    const pers = r < 0.05 ? PERSONALITY_MAP[0] : (r < 0.2 ? PERSONALITY_MAP[Math.floor(Math.random()*2)+1] : PERSONALITY_MAP[Math.floor(Math.random()*3)+3]);
+    
+    let stats = {};
+    const meanAbility = (isNewbie ? 25 : 42) + prestige;
+    STATS_SCHEMA.forEach(s => {
+        let val = Math.floor(meanAbility + boxMuller() * 12 + (pers.name === "才能の塊" ? 22 : 0));
+        stats[s.id] = Math.max(10, Math.min(100, val));
+    });
+
+    const pos = ["OH","MB","S","L"][Math.floor(Math.random()*4)];
+    let skills = [];
+    if(Math.random() < 0.35) skills.push(JSON.parse(JSON.stringify(SKILLS_MASTER[Math.floor(Math.random()*SKILLS_MASTER.length)])));
+
+    return {
+        id: Date.now() + Math.random(), name: (isNewbie ? "期待の新人" : "先輩部員") + num,
+        height: h, stats: stats, personality: pers, currentPos: pos, grade: grade,
+        aptitudes: { OH:0, MB:0, S:0, L:0, [pos]: 100 }, currentPractice: 'spike', skills: skills
+    };
+}
+
+function getPlayerReach(p) {
+    if(!p) return 0;
+    return (p.height + p.height/3) + (getFinalBuffedStat(p, 'jump') * 0.75) + 10;
+}
+
+function getFinalBuffedStat(p, sId) {
+    if(!p) return 0;
+    let v = p.stats[sId];
+    if(p.currentPos === 'OH') { if(sId==='power') v*=1.22; if(sId==='receive') v*=1.1; }
+    if(p.currentPos === 'MB') { if(sId==='power') v*=1.18; if(sId==='jump') v*=1.18; }
+    if(p.currentPos === 'S' && sId==='toss') v*=1.4;
+    if(p.currentPos === 'L') { if(sId==='receive') v*=1.3; if(sId==='speed') v*=1.2; }
+    if(p.skills.some(s => s.id === 'guardian') && sId === 'receive') v *= 1.5;
+    if(p.skills.some(s => s.id === 'precision') && sId === 'toss') v *= 1.1;
+    if(p.skills.some(s => s.id === 'clutch') && matchState.myScore >= 20) v *= 1.35;
+    return v;
+}
+
+/* ==========================================================================
+   憲法：試合・采配
+   ========================================================================== */
+
+function gateCheckMatch() {
+    const ev = getEventDetails();
+    if(ev) { initMatch(ev); return; }
+    if(matchState.matchDoneThisMonth) { alert("練習試合は月1回まで。"); return; }
+    if(confirm("練習試合を組みますか？（戦力が大幅に向上します）")) {
+        matchState.matchDoneThisMonth = true;
+        initMatch(null);
+    }
+}
+
+function initMatch(ev) {
+    if(starters.includes(null)) { alert("スタメンが6名揃っていません。"); return; }
+    matchState.isPlaying = true;
+    document.getElementById("practice-controls").classList.add("locked");
+    document.getElementById("match-overlay").style.display = "block";
+    document.getElementById("match-realtime-log").innerHTML = "";
+    matchState.myScore = 0; matchState.opponentScore = 0; matchState.backAttackCooldown = 5; matchState.court = [...starters]; matchState.hasServe = (Math.random() > 0.5);
+    const baseLv = (ev ? (ev.isNational ? 310 : 270) : 230);
+    matchState.oppLevel = baseLv + (matchState.tourneyRound * 18);
+    document.getElementById("match-header-title").innerText = ev ? ev.name : "練習試合";
+    document.getElementById("stat-my-avg").innerText = calculateGlobalAvg(starters);
+    document.getElementById("stat-opp-avg").innerText = Math.floor(matchState.oppLevel / 3.3);
+    matchLiberoSwapLogic(); drawCourtUI(); updateScoreDisplay();
+    addLog(`=== ${document.getElementById("match-header-title").innerText}、試合開始！ ===`, "#fff", true);
+    runMatchLoop();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function addLog(msg, color="#0f0", isSpecial=false) {
+    const container = document.getElementById("match-realtime-log");
+    const div = document.createElement("div");
+    div.className = "log-line";
+    if(isSpecial) div.style.fontWeight = "bold";
+    div.style.color = color; div.innerText = msg;
+    container.appendChild(div); container.scrollTop = container.scrollHeight;
+}
+
+function runMatchLoop() {
+    document.getElementById("serve-indicator").innerText = matchState.hasServe ? "★ 我が校のサーブ権 ★" : "相手校のサーブ権";
+    if(matchState.hasServe) {
+        const s = matchState.court[3];
+        addLog(`サーバー：${s.name} (打点:${Math.floor(getPlayerReach(s))}cm)`, "#ffd700");
+        let missChance = s.skills.some(sk => sk.id === 'p-server') ? 0.05 : 0.12;
+        if(Math.random() < missChance) { addLog(`【失点】サーブがネットにかかった...`, "#ff4757"); rallyOutcome('opp'); }
+        else { addLog(`${s.name}のサーブが鋭く突き刺さる！`); renderTactics(); }
+    } else {
+        addLog(`相手の強烈なサーブ！`);
+        const rcv = matchState.court[Math.floor(Math.random()*3)+3];
+        if(Math.random() < 0.1) { addLog(`【得点】相手サーバーのミス。`, "#ffd700"); rallyOutcome('my'); }
+        else { addLog(`${rcv.name}、見事にレシーブ！攻撃を組み立てる。`); renderTactics(); }
+    }
+}
+
+function renderTactics() {
+    const panel = document.getElementById("instruction-panel");
+    const p = matchState.court;
+    const evalEst = (mode) => {
+        let atk = p[0], set = p.find(x=>x.currentPos==='S')||p[2], mult = 1.0;
+        if(mode==='center') atk = p.find(x=>x.currentPos==='MB')||p[1];
+        if(mode==='back') { 
+            atk = [p[3],p[4],p[5]].sort((a,b)=>getFinalBuffedStat(b,'power')-getFinalBuffedStat(a,'power'))[0];
+            mult = (matchState.backAttackCooldown >= 5) ? 1.3 : 0.85;
+        }
+        const reach = getPlayerReach(atk);
+        const aVal = ((reach - matchState.oppLevel) + (getFinalBuffedStat(atk,'power')*(getFinalBuffedStat(set,'toss')/100))) * mult;
+        return Math.max(5, Math.min(99, Math.floor((aVal/150)*100 + (Math.random()*41-20))));
+    };
+    const ests = { s: evalEst('side'), c: evalEst('center'), b: evalEst('back'), o: evalEst('side') };
+    panel.innerHTML = `<div class="instr-btns">
+        <button class="instr-btn" onclick="executePlay('side')">サイド<small>期待:${ests.s}%</small></button>
+        <button class="instr-btn" onclick="executePlay('center')">クイック<small>期待:${ests.c}%</small></button>
+        <button class="instr-btn" onclick="executePlay('back')">バック攻撃<small>期待:${ests.b}%</small></button>
+        <button class="instr-btn" onclick="executePlay('oma')">おまかせ<small>期待:${ests.o}%</small></button>
+    </div>`;
+}
+
+function executePlay(type) {
+    document.getElementById("instruction-panel").innerHTML = "";
+    const p = matchState.court;
+    let atk = p[0], set = p.find(x=>x.currentPos==='S')||p[2], mult = 1.0;
+    if(type==='center') atk = p.find(x=>x.currentPos==='MB')||p[1];
+    if(type==='back') {
+        atk = [p[3],p[4],p[5]].sort((a,b)=>getFinalBuffedStat(b,'power')-getFinalBuffedStat(a,'power'))[0];
+        if(matchState.backAttackCooldown >= 5) { addLog(`【連携】温存が爆発！青光りを纏うバックアタック！`, "#00ffff", true); mult = 1.35; }
+        else { mult = 0.85; } matchState.backAttackCooldown = 0;
+    } else { matchState.backAttackCooldown++; }
+
+    addLog(`${set.name}のトス、${atk.name}が空中へ！`);
+    const reach = getPlayerReach(atk);
+    const impact = (getFinalBuffedStat(atk,'power') * (getFinalBuffedStat(set,'toss')/100));
+    const atkVal = (reach - matchState.oppLevel) + impact * mult;
+    const defVal = 50 + Math.random() * 60;
+
+    if(Math.random() < (atk.currentPos === 'OH' ? 0.05 : 0.12)) { addLog(`【失点】${atk.name}のスパイクミス。ボールはアウト。`, "#ff4757"); rallyOutcome('opp'); return; }
+    addLog(`${atk.name}、打点 ${Math.floor(reach)}cm から打ち下ろす！`);
+    if(atkVal > defVal) { addLog(`【得点】ドゴォォン！${atk.name}が守備を粉砕した！`, "#ffd700"); rallyOutcome('my'); }
+    else { addLog(`【失点】相手ブロックにシャットアウトされた！`, "#ff4757"); rallyOutcome('opp'); }
+}
+
+function rallyOutcome(winner) {
+    if(winner === 'my') { matchState.myScore++; if(!matchState.hasServe) { matchState.hasServe = true; addLog(`★サーブ権奪還！ローテを行います。`, "#3498db"); rotateLineup(); } }
+    else { matchState.opponentScore++; matchState.hasServe = false; }
+    updateScoreDisplay();
+    if(matchState.myScore >= 25 || matchState.opponentScore >= 25) finishMatchProcess();
+    else setTimeout(runMatchLoop, 1400);
+}
+
+/* ==========================================================================
+   憲法：進行・育成
+   ========================================================================== */
+
+function handleExecutePractice() {
+    if(matchState.isPlaying) return;
+    team.forEach(p => {
+        const menu = PRACTICE_DB.find(m => m.id === p.currentPractice);
+        STATS_SCHEMA.forEach(s => {
+            let grow = (menu.stats.includes(s.id) ? 0.42 : 0.08) * p.personality.m;
+            if(menu.id === 'condi') grow = 0.22 * p.personality.m;
+            p.stats[s.id] = Math.min(100, p.stats[s.id] + grow);
+        });
+        if(p.currentPractice === 'pos') p.aptitudes[p.currentPos] = Math.min(100, p.aptitudes[p.currentPos] + 9.5);
+        else p.aptitudes[p.currentPos] = Math.min(100, p.aptitudes[p.currentPos] + 0.35);
+    });
+    proceedCalendar();
+}
+
+function proceedCalendar() {
+    currentDate.day += 3;
+    if(currentDate.day > 30) { currentDate.day = 1; currentDate.month++; matchState.matchDoneThisMonth = false; }
+    if(currentDate.month > 12) { currentDate.month = 1; currentDate.year++; team.forEach(p => p.grade++); }
+    if(currentDate.month === 4 && currentDate.day === 1) launchEntranceCeremony();
+    else updateMainUI();
+    saveGameData();
+}
+
+function launchEntranceCeremony() {
+    document.getElementById("scout-view").classList.add("active");
+    document.getElementById("practice-view").classList.remove("active");
+    document.getElementById("entrance-title").innerText = `🌸 令和${currentDate.year}年度 入学式`;
+    document.getElementById("scout-school-rank").innerText = `我が校の評価：${getRankLabel(calculateGlobalAvg(team))}`;
+    const list = document.getElementById("scout-list"); list.innerHTML = "";
+    window.tempNewbies = [];
+    for(let i=0; i<5; i++) {
+        const p = generatePlayer(i+1, 1, true);
+        window.tempNewbies.push(p);
+        renderCard(p, list, true);
+    }
+}
+
+function confirmTeamEnrollment() {
+    if(window.tempNewbies) { team = [...team, ...window.tempNewbies]; window.tempNewbies = null; }
+    autoSetupInitialRoster();
+    document.getElementById("scout-view").classList.remove("active");
+    document.getElementById("practice-view").classList.add("active");
+    document.getElementById("main-ui-overlay")?.classList.remove("locked");
+    updateMainUI();
+    saveGameData();
+}
+
+function autoSetupInitialRoster() {
+    const sorted = [...team].sort((a,b) => calculateGlobalAvg([b]) - calculateGlobalAvg([a]));
+    const lib = sorted.find(p => p.currentPos === 'L') || sorted.pop();
+    const setter = sorted.find(p => p.currentPos === 'S') || sorted.shift();
+    const rest = sorted.filter(p => p.id !== lib.id && p.id !== setter.id);
+    starters = [rest[0], rest[1], rest[2], setter, rest[3], rest[4]];
+    matchLibero = lib;
+}
+
+/* ==========================================================================
+   描画・補助
+   ========================================================================== */
+
+function renderCard(p, container, isEntrance=false) {
+    const card = document.createElement("div");
+    card.className = isEntrance ? "newbie-form" : `player-card ${p.currentPos}`;
+    const statsHTML = STATS_SCHEMA.map(s => {
+        const v = Math.floor(p.stats[s.id]); const rk = getRankChar(v);
+        return `<div class="stat-row"><div class="stat-label">${s.name}</div><div class="rank-box r-${rk}">${rk}</div><div class="stat-bar-bg"><div class="stat-bar-fill r-${rk}" style="width:${v}%"></div></div></div>`;
+    }).join("");
+    const isS = starters.some(s => s && s.id === p.id);
+    card.innerHTML = `${isEntrance ? `<div class="form-title">入部届：第1学年</div>` : `<div class="grade-badge">${p.grade}年</div>`}
+        <div style="display:flex; align-items:baseline;"><b style="font-size:1.2rem;">${p.name}</b><span class="personality-tag">${p.personality.name}</span>${isS ? '<span style="color:red; margin-left:10px;">(スタメン)</span>' : ''}</div>
+        <div style="font-size:0.8rem; color:#555; margin:8px 0;">身長 <b>${p.height}cm</b> / 打点 <b>${Math.floor(getPlayerReach(p))}cm</b> / 登録：${p.currentPos}</div>
+        <div style="min-height:25px;">${p.skills.map(s => `<span class="skill-badge">${s.name}</span>`).join("")}</div>
+        <div style="margin-top:10px;">${statsHTML}</div>
+        ${!isEntrance ? `<div class="apt-grid">${["OH","MB","S","L"].map(pos => `<div class="apt-item">${pos}<div class="apt-bar-bg"><div class="apt-bar-fill" style="width:${p.aptitudes[pos]}%"></div></div></div>`).join("")}</div>
+        <div class="menu-grid">${PRACTICE_DB.map(m => `<button class="menu-btn-mini ${p.currentPractice === m.id ? 'active-menu' : ''}" onclick="setTargetPractice(${p.id}, '${m.id}')">${m.name}</button>`).join("")}</div>
+        <div style="display:flex; gap:2px; margin-top:10px;">${["OH","MB","S","L"].map(pos => `<button class="pos-btn" onclick="convertPosition(${p.id}, '${pos}')" style="flex:1; font-size:0.65rem; border:1px solid #ccc; cursor:pointer;">${pos}</button>`).join("")}</div>` : ''}`;
+    container.appendChild(card);
+}
+
+function updateMainUI() {
+    const ev = getEventDetails();
+    document.getElementById("display-date").innerText = `${currentDate.month}月 ${currentDate.day}日`;
+    const list = document.getElementById("main-team-list"); list.innerHTML = "";
+    team.forEach(p => renderCard(p, list));
+}
+
+function rotateLineup() { const p = matchState.court; matchState.court = [p[5], p[0], p[1], p[2], p[3], p[4]]; matchLiberoSwapLogic(); drawCourtUI(); }
+function matchLiberoSwapLogic() { if(!matchLibero) return; const p = matchState.court; for(let i=0; i<3; i++) { if(p[i].id === matchLibero.id && matchState.benchMB) { p[i] = matchState.benchMB; matchState.benchMB = null; } } for(let i=3; i<6; i++) { if(p[i].currentPos === 'MB' && !matchState.benchMB) { matchState.benchMB = p[i]; p[i] = matchLibero; } } }
+function drawCourtUI() { const layouts = [0,1,2,5,4,3]; document.getElementById("match-court-ui").innerHTML = `<div class="court-grid">${layouts.map((idx, i) => `<div class="court-pos ${i>2?'back':''}"><span class="pos-num">${[4,3,2,5,6,1][i]}</span>${matchState.court[idx]?matchState.court[idx].name:'--'}</div>`).join("")}</div>`; }
+function updateScoreDisplay() { document.getElementById("score-my").innerText = matchState.myScore.toString().padStart(2, '0'); document.getElementById("score-opp").innerText = matchState.opponentScore.toString().padStart(2, '0'); }
+function finishMatchProcess() { const win = matchState.myScore >= 25; const ev = getEventDetails(); if(win) matchState.totalWins++; addLog(win ? "勝利！" : "惜敗。", win ? "gold" : "#ff4757", true); const scale = (ev ? (ev.isNational ? 2.8 : 1.9) : 1.3); team.forEach(p => { STATS_SCHEMA.forEach(s => p.stats[s.id] = Math.min(100, p.stats[s.id] + (Math.random()*0.9 + 0.5)*scale*p.personality.m)); p.aptitudes[p.currentPos] = Math.min(100, p.aptitudes[p.currentPos] + (0.7 * scale)); }); if(ev && !win && ev.name.includes("春高")) { team = team.filter(p => p.grade !== 3); starters = starters.map(s => (s && s.grade === 3) ? null : s); } document.getElementById("btn-match-close").style.display = "block"; updateMainUI(); saveGameData(); }
+function finalizeMatchAndExit() { matchState.isPlaying = false; document.getElementById("match-overlay").style.display = "none"; document.getElementById("practice-controls").classList.remove("locked"); document.getElementById("btn-match-close").style.display = "none"; proceedCalendar(); }
+function convertPosition(pid, pos) { const p = team.find(x => x.id === pid); if(p) { p.currentPos = pos; if(pos === 'L') starters = starters.map(s => (s && s.id === pid) ? null : s); updateMainUI(); } }
+function setTargetPractice(pid, mid) { const p = team.find(x => x.id === pid); if(p) p.currentPractice = mid; updateMainUI(); }
+function calculateGlobalAvg(ps) { if(!ps.length) return 0; let t=0, c=0; ps.forEach(p=>{if(p){c++; let s=0; STATS_SCHEMA.forEach(st=>s+=getFinalBuffedStat(p, st.id)); t+=(s/6);}}); return c?Math.floor(t/c):0; }
+function getRankChar(v) { if(v>=100) return "SS"; if(v>=90) return "S"; if(v>=80) return "A"; if(v>=70) return "B"; if(v>=60) return "C"; return "D"; }
+function getRankLabel(v) { if(v > 78) return "全国常連校"; if(v > 62) return "名門校"; return "中堅校"; }
+function getEventDetails() { const m = currentDate.month, d = currentDate.day; if(m===5 && d===10) return { name: "IH予選", rounds: 4 }; if(m===10 && d===13) return { name: "春高予選", rounds: 4 }; return null; }
+function toggleOrderMenu() { const m = document.getElementById("order-menu"); const o = (m.style.display==='block'); m.style.display = o?'none':'block'; if(!o) buildOrderSelectors(); }
+function buildOrderSelectors() { const area = document.getElementById("order-selectors-area"); area.innerHTML = ""; const nonL = team.filter(p => p.currentPos !== 'L'); [0,1,2,5,4,3].forEach((idx) => { area.innerHTML += `<div class="order-slot"><b>枠</b><select id="sel-slot-${idx}" onchange="syncTeamOrder()">${nonL.map(p => `<option value="${p.id}" ${starters[idx] && starters[idx].id === p.id ? 'selected' : ''}>${p.name}</option>`).join("")}</select></div>`; }); const lsel = document.getElementById("slot-libero-select"); const libs = team.filter(p => p.currentPos === 'L'); lsel.innerHTML = libs.map(p => `<option value="${p.id}" ${matchLibero && matchLibero.id === p.id ? 'selected' : ''}>${p.name}</option>`).join("") + '<option value="">なし</option>'; }
+function syncTeamOrder() { for(let i=0; i<6; i++) starters[i] = team.find(p => p.id == document.getElementById(`sel-slot-${i}`).value); matchLibero = team.find(p => p.id == document.getElementById("slot-libero-select").value); updateMainUI(); }
+function saveGameData() { localStorage.setItem('EIKAN_V_FINAL_ENGINE', JSON.stringify({team,currentDate,matchState,sIdx:starters.map(s=>s?team.findIndex(x=>x.id===s.id):-1),lIdx:matchLibero?team.findIndex(x=>x.id===matchLibero.id):-1})); }
+function loadGameData() { const raw = localStorage.getItem('EIKAN_V_FINAL_ENGINE'); if(!raw) return false; const d = JSON.parse(raw); team = d.team; currentDate = d.currentDate; matchState = d.matchState; starters = d.sIdx.map(i=>i===-1?null:team[i]); matchLibero = d.lIdx===-1?null:team[d.lIdx]; return true; }
+function deleteSave() { if(confirm("消去しますか？")){ localStorage.clear(); location.reload(); } }
+
+/* === [真・エントリーポイント] === */
+window.onload = () => {
+    if(!loadGameData()) {
+        // 新規開始：部員は完全にゼロ。即座に入学式を呼び出す。
+        team = [];
+        launchEntranceCeremony();
+    } else {
+        updateMainUI();
+    }
+};
+</script>
+</body>
+</html>
